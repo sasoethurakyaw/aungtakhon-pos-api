@@ -228,6 +228,9 @@ namespace AungTaKhonPOSAPI.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("CarriedOverInterest")
+                        .HasColumnType("numeric");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -240,8 +243,17 @@ namespace AungTaKhonPOSAPI.Migrations
                     b.Property<decimal>("InterestRate")
                         .HasColumnType("numeric");
 
+                    b.Property<Guid?>("ParentLoanId")
+                        .HasColumnType("uuid");
+
                     b.Property<decimal>("PrincipalAmount")
                         .HasColumnType("numeric");
+
+                    b.Property<Guid?>("RolloverGroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SaleId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("timestamp with time zone");
@@ -256,7 +268,64 @@ namespace AungTaKhonPOSAPI.Migrations
 
                     b.HasIndex("CustomerId");
 
+                    b.HasIndex("ParentLoanId");
+
+                    b.HasIndex("SaleId");
+
                     b.ToTable("Loans");
+                });
+
+            modelBuilder.Entity("AungTaKhonPOSAPI.Models.LoanItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("LoanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("OriginalPrincipal")
+                        .HasColumnType("numeric");
+
+                    b.Property<double>("OriginalQuantity")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("RemainingPrincipal")
+                        .HasColumnType("numeric");
+
+                    b.Property<double>("RemainingQuantity")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("SaleDetailId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LoanId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("SaleDetailId");
+
+                    b.ToTable("LoanItems");
                 });
 
             modelBuilder.Entity("AungTaKhonPOSAPI.Models.LoanRepayment", b =>
@@ -274,11 +343,20 @@ namespace AungTaKhonPOSAPI.Migrations
                     b.Property<Guid>("LoanId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("LoanItemId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("PaidDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("PrincipalPortion")
                         .HasColumnType("numeric");
+
+                    b.Property<Guid?>("RolloverLoanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SettlementMode")
+                        .HasColumnType("integer");
 
                     b.Property<Guid?>("ShiftId")
                         .HasColumnType("uuid");
@@ -292,6 +370,10 @@ namespace AungTaKhonPOSAPI.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("LoanId");
+
+                    b.HasIndex("LoanItemId");
+
+                    b.HasIndex("RolloverLoanId");
 
                     b.HasIndex("ShiftId");
 
@@ -772,7 +854,48 @@ namespace AungTaKhonPOSAPI.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("AungTaKhonPOSAPI.Models.Loan", "ParentLoan")
+                        .WithMany()
+                        .HasForeignKey("ParentLoanId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AungTaKhonPOSAPI.Models.Sale", "Sale")
+                        .WithMany()
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Customer");
+
+                    b.Navigation("ParentLoan");
+
+                    b.Navigation("Sale");
+                });
+
+            modelBuilder.Entity("AungTaKhonPOSAPI.Models.LoanItem", b =>
+                {
+                    b.HasOne("AungTaKhonPOSAPI.Models.Loan", "Loan")
+                        .WithMany("LoanItems")
+                        .HasForeignKey("LoanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AungTaKhonPOSAPI.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AungTaKhonPOSAPI.Models.SaleDetail", "SaleDetail")
+                        .WithMany()
+                        .HasForeignKey("SaleDetailId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Loan");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("SaleDetail");
                 });
 
             modelBuilder.Entity("AungTaKhonPOSAPI.Models.LoanRepayment", b =>
@@ -783,12 +906,26 @@ namespace AungTaKhonPOSAPI.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("AungTaKhonPOSAPI.Models.LoanItem", "LoanItem")
+                        .WithMany("LoanRepayments")
+                        .HasForeignKey("LoanItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AungTaKhonPOSAPI.Models.Loan", "RolloverLoan")
+                        .WithMany()
+                        .HasForeignKey("RolloverLoanId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("AungTaKhonPOSAPI.Models.Shift", "Shift")
                         .WithMany("LoanRepayments")
                         .HasForeignKey("ShiftId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Loan");
+
+                    b.Navigation("LoanItem");
+
+                    b.Navigation("RolloverLoan");
 
                     b.Navigation("Shift");
                 });
@@ -941,6 +1078,13 @@ namespace AungTaKhonPOSAPI.Migrations
                 {
                     b.Navigation("InterestAccruals");
 
+                    b.Navigation("LoanItems");
+
+                    b.Navigation("LoanRepayments");
+                });
+
+            modelBuilder.Entity("AungTaKhonPOSAPI.Models.LoanItem", b =>
+                {
                     b.Navigation("LoanRepayments");
                 });
 
