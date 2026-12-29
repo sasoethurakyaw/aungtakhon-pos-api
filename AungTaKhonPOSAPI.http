@@ -1,0 +1,6 @@
+@AungTaKhonPOSAPI_HostAddress = http://localhost:5191
+
+GET {{AungTaKhonPOSAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
