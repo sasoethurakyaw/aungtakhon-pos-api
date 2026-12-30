@@ -465,6 +465,61 @@ namespace AungTaKhonPOSAPI.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("AungTaKhonPOSAPI.Models.ProductPriceHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChangeReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ChangedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("NewBasePrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("NewCost")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("NewDiscountPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("NewWholeSalePrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("OldBasePrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("OldCost")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("OldDiscountPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("OldWholeSalePrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductPriceHistories");
+                });
+
             modelBuilder.Entity("AungTaKhonPOSAPI.Models.Purchase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -947,6 +1002,17 @@ namespace AungTaKhonPOSAPI.Migrations
                     b.Navigation("Brand");
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("AungTaKhonPOSAPI.Models.ProductPriceHistory", b =>
+                {
+                    b.HasOne("AungTaKhonPOSAPI.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("AungTaKhonPOSAPI.Models.Purchase", b =>

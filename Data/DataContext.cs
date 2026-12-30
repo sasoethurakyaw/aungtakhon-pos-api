@@ -20,6 +20,7 @@ namespace AungTaKhonPOSAPI.Data
         public DbSet<LoanItem> LoanItems { get; set; }
         public DbSet<LoanRepayment> LoanRepayments { get; set; } = null!;
         public DbSet<Product> Products { get; set; }
+        public DbSet<ProductPriceHistory> ProductPriceHistories { get; set; }
         public DbSet<Purchase> Purchases { get; set; } = null!;
         public DbSet<PurchaseDetail> PurchaseDetails { get; set; } = null!;
         public DbSet<Sale> Sales { get; set; }
@@ -120,6 +121,12 @@ namespace AungTaKhonPOSAPI.Data
                         .HasMany(r => r.StockMovements)
                         .WithOne(o => o.Product)
                         .HasForeignKey(r => r.ProductId)
+                        .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ProductPriceHistory>()
+                        .HasOne(p => p.Product)
+                        .WithMany()
+                        .HasForeignKey(p => p.ProductId)
                         .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Purchase>()
