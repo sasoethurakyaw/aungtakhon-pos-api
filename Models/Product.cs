@@ -46,7 +46,8 @@ namespace AungTaKhonPOSAPI.Models
         ဖာ,
         ထုပ်,
         ကဒ်,
-        ခု
+        ခု,
+        တွဲ
     }
     public enum ServiceType
     {
